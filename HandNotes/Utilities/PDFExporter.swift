@@ -215,7 +215,22 @@ struct PDFExporter {
                 context.move(to: CGPoint(x: rect.maxX, y: rect.midY))
                 context.addLine(to: CGPoint(x: rect.maxX - arrowSize, y: rect.midY + arrowSize))
                 context.strokePath()
-            default: // rectangle, star
+            case "star":
+                let center = CGPoint(x: rect.midX, y: rect.midY)
+                let outer = min(rect.width, rect.height) / 2
+                let inner = outer * 0.4
+                let starPath = CGMutablePath()
+                for i in 0..<10 {
+                    let angle = Double(i) * .pi / 5.0 - .pi / 2
+                    let r = i.isMultiple(of: 2) ? outer : inner
+                    let pt = CGPoint(x: center.x + cos(angle) * r, y: center.y + sin(angle) * r)
+                    if i == 0 { starPath.move(to: pt) } else { starPath.addLine(to: pt) }
+                }
+                starPath.closeSubpath()
+                if shape.fillColor != nil { context.addPath(starPath); context.fillPath() }
+                context.addPath(starPath)
+                context.strokePath()
+            default: // rectangle
                 if shape.fillColor != nil { context.fill(rect) }
                 context.stroke(rect)
             }
