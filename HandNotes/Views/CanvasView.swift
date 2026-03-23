@@ -10,6 +10,7 @@ class DrawingCanvasNSView: NSView {
     var selectedColor: NSColor = .black
     var toolWidth: CGFloat = 3.0
     var smoothing: CGFloat = 0.5  // 0.0 = raw, 1.0 = max smoothing
+    var pressureSensitivity: CGFloat = 1.0 // 0.2 = flat, 2.0 = exaggerated
     var isRulerActive: Bool = false
     var selectedShapeType: String = "rectangle"
 
@@ -353,7 +354,8 @@ class DrawingCanvasNSView: NSView {
         guard selectedTool.isPenType || selectedTool == .eraser else { return }
 
         isDrawing = true
-        let pressure: CGFloat = event.pressure > 0 ? CGFloat(event.pressure) : 0.5
+        let rawPressure: CGFloat = event.pressure > 0 ? CGFloat(event.pressure) : 0.5
+        let pressure = pow(rawPressure, 1.0 / max(0.2, pressureSensitivity))
         currentStroke = [StrokePoint(location: point, pressure: pressure, timestamp: event.timestamp)]
 
         if let page = store?.currentPage {
@@ -421,7 +423,8 @@ class DrawingCanvasNSView: NSView {
             return
         }
 
-        let pressure: CGFloat = event.pressure > 0 ? CGFloat(event.pressure) : 0.5
+        let rawPressure: CGFloat = event.pressure > 0 ? CGFloat(event.pressure) : 0.5
+        let pressure = pow(rawPressure, 1.0 / max(0.2, pressureSensitivity))
 
         if let last = currentStroke.last {
             let dx = clamped.x - last.location.x
@@ -805,6 +808,7 @@ struct CanvasView: NSViewRepresentable {
     @Binding var toolWidth: CGFloat
     @Binding var isRulerActive: Bool
     var smoothing: CGFloat = 0.5
+    var pressureSensitivity: CGFloat = 1.0
     var selectedShapeType: String = "rectangle"
     var onZoom: ((CGFloat) -> Void)?
     var onShapeCreated: ((ShapeOverlay) -> Void)?
@@ -816,6 +820,7 @@ struct CanvasView: NSViewRepresentable {
         v.selectedColor = NSColor(selectedColor)
         v.toolWidth = toolWidth
         v.smoothing = smoothing
+        v.pressureSensitivity = pressureSensitivity
         v.selectedShapeType = selectedShapeType
         v.onZoom = onZoom
         v.onShapeCreated = onShapeCreated
@@ -839,6 +844,7 @@ struct CanvasView: NSViewRepresentable {
         v.selectedColor = NSColor(selectedColor)
         v.toolWidth = toolWidth
         v.smoothing = smoothing
+        v.pressureSensitivity = pressureSensitivity
         v.isRulerActive = isRulerActive
         v.selectedShapeType = selectedShapeType
         v.onZoom = onZoom

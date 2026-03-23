@@ -94,6 +94,8 @@ class NotebookStore: ObservableObject {
     }
 
     func triggerAutoSave() {
+        let enabled = UserDefaults.standard.object(forKey: "autoSaveEnabled") as? Bool ?? true
+        guard enabled else { return }
         saveSubject.send()
     }
 

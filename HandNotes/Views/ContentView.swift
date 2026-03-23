@@ -9,7 +9,8 @@ struct ContentView: View {
     @State private var selectedColor: Color = .black
     @State private var toolWidth: CGFloat = 3.0
     @State private var isRulerActive = false
-    @State private var smoothing: CGFloat = 0.5
+    @AppStorage("strokeSmoothing") private var smoothing: Double = 0.5
+    @AppStorage("pressureSensitivity") private var pressureSensitivity: Double = 1.0
     @State private var selectedShape: ShapeType = .rectangle
     @State private var showImagePicker = false
     @State private var showTemplatePicker = false
@@ -110,6 +111,9 @@ struct ContentView: View {
                     selectedTool = .text
                     store.addTextOverlay()
                 }
+                .onReceive(NotificationCenter.default.publisher(for: .searchNotes)) { _ in
+                    showSearchSheet = true
+                }
             } else {
                 VStack(spacing: 20) {
                     Image(systemName: "square.and.pencil")
@@ -178,6 +182,7 @@ struct ContentView: View {
                 toolWidth: $toolWidth,
                 isRulerActive: $isRulerActive,
                 smoothing: smoothing,
+                pressureSensitivity: pressureSensitivity,
                 selectedShapeType: selectedShape.rawValue,
                 onZoom: { delta in
                     canvasZoom = max(0.25, min(4.0, canvasZoom + delta))
