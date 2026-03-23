@@ -200,6 +200,9 @@ struct HandwritingSearchView: View {
 
     private func navigateToResult(_ result: SearchResult) {
         store.selectNotebook(id: result.notebookID)
-        store.currentPageIndex = result.pageIndex
+        if let notebook = store.selectedNotebook,
+           result.pageIndex < notebook.pages.count {
+            store.currentPageIndex = result.pageIndex
+        }
     }
 }

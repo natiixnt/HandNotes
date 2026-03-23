@@ -17,7 +17,13 @@ struct AudioRecorderView: View {
                 Spacer()
                 Button {
                     if audioManager.isRecording {
-                        let _ = audioManager.stopRecording()
+                        if let result = audioManager.stopRecording() {
+                            let recording = AudioRecording(
+                                fileName: result.url.lastPathComponent,
+                                duration: result.duration
+                            )
+                            store.addAudioRecording(recording)
+                        }
                     }
                     isPresented = false
                 } label: {
