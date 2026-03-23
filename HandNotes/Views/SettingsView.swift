@@ -7,9 +7,6 @@ struct SettingsView: View {
     @Binding var selectedColor: Color
     @Binding var toolWidth: CGFloat
 
-    @AppStorage("showGridOverlay") private var showGridOverlay = false
-    @AppStorage("snapToGrid") private var snapToGrid = false
-    @AppStorage("gridSpacing") private var gridSpacing: Double = 20
     @AppStorage("autoSaveEnabled") private var autoSaveEnabled = true
     @AppStorage("strokeSmoothing") private var strokeSmoothing: Double = 0.5
     @AppStorage("pressureSensitivity") private var pressureSensitivity: Double = 1.0
@@ -87,33 +84,6 @@ struct SettingsView: View {
                         }
                     }
 
-                    // MARK: - Grid & Snap
-                    settingsSection("Grid & Snapping") {
-                        VStack(spacing: 10) {
-                            Toggle("Show Grid Overlay", isOn: $showGridOverlay)
-                                .font(.callout)
-
-                            Toggle("Snap to Grid", isOn: $snapToGrid)
-                                .font(.callout)
-                                .disabled(!showGridOverlay)
-
-                            if showGridOverlay {
-                                HStack {
-                                    Text("Grid Spacing")
-                                        .font(.callout)
-                                    Spacer()
-                                    Slider(value: $gridSpacing, in: 10...50, step: 5)
-                                        .frame(width: 100)
-                                        .controlSize(.small)
-                                    Text("\(Int(gridSpacing)) pt")
-                                        .font(.caption.monospacedDigit())
-                                        .foregroundStyle(.secondary)
-                                        .frame(width: 36, alignment: .trailing)
-                                }
-                            }
-                        }
-                    }
-
                     // MARK: - Save
                     settingsSection("Storage") {
                         Toggle("Auto-save (2s delay)", isOn: $autoSaveEnabled)
@@ -133,7 +103,7 @@ struct SettingsView: View {
                 .padding(16)
             }
         }
-        .frame(width: 340, height: 420)
+        .frame(width: 340, height: 340)
     }
 
     @ViewBuilder
