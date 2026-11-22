@@ -5,7 +5,7 @@ struct ToolbarView: View {
     @Binding var selectedTool: DrawingTool
     @Binding var selectedColor: Color
     @Binding var toolWidth: CGFloat
-    @Binding var smoothing: CGFloat
+    @Binding var smoothing: Double
     @Binding var isRulerActive: Bool
     @Binding var selectedShape: ShapeType
     var onAddImage: () -> Void
